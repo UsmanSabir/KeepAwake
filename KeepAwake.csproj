@@ -19,13 +19,16 @@
     <Description>Tray utility that keeps Windows awake and unlocked.</Description>
   </PropertyGroup>
 
-  <!-- `dotnet publish -c Release` => one self-contained exe, no .NET install needed on the target PC -->
+  <!--
+    dotnet publish -c Release -o publish                           => self-contained exe (~60 MB), runs anywhere
+    dotnet publish -c Release -o publish-lite -p:SelfContained=false => small exe, needs .NET 8 Desktop Runtime
+  -->
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
+    <SelfContained Condition="'$(SelfContained)' == ''">true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <InvariantGlobalization>true</InvariantGlobalization>
