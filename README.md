@@ -10,15 +10,29 @@ Left-click the tray icon to turn it on/off, right-click for options. Or just pre
 
 | Icon | Mode | What it does |
 |---|---|---|
-| green | Keep awake & unlocked | No sleep, screen stays on, and the idle lock / screensaver never kicks in |
-| amber | Keep awake only | No sleep, screen stays on. Windows can still lock on idle |
+| green | Keep awake & unlocked | No sleep, and the idle lock / screensaver never kicks in. Screen stays on, or gets blanked after a few idle minutes if you untick *Keep screen on* |
+| amber | Keep awake only | No sleep. Windows can still lock on idle. Screen stays on, or turns off as usual if you untick *Keep screen on* |
 | grey | Off | Normal Windows behaviour |
 
 You can also turn it on for a fixed time (15 min up to 8 hours), after which it switches itself off.
 
+### Screen off while unlocked
+
+A real "display off" doesn't work together with staying unlocked. On a lot of machines (Modern Standby laptops, domain lock policies) Windows locks the session the moment the display turns off, and any input that keeps the lock away also turns the display back on.
+
+So in the unlocked mode, with *Keep screen on* unticked, KeepAwake blanks the screen itself after 1-30 idle minutes (or right away with *Blank screen now*):
+
+- every monitor gets covered with a black window and the cursor is hidden
+- monitors that support DDC/CI get their brightness turned down to 0 (most external monitors do), and it's put back afterwards
+- any real mouse/keyboard input brings everything back. KeepAwake's own idle nudges don't count
+
+On an LCD without DDC/CI the backlight stays on, so it only looks off.
+
+In "Keep awake only" mode, unticking *Keep screen on* just lets Windows turn the display off as usual (Power settings -> Screen).
+
 ## How it works
 
-- **Sleep / display**: uses `SetThreadExecutionState` with `ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED`. This is the same thing video players do. It does *not* stop the screensaver or the inactivity lock though.
+- **Sleep / display**: uses `SetThreadExecutionState` with `ES_SYSTEM_REQUIRED` (+ `ES_DISPLAY_REQUIRED` when the screen should stay on). This is the same thing video players do. It does *not* stop the screensaver or the inactivity lock though.
 - **Lock**: for that it sends a 0px mouse move via `SendInput` when you've been idle for 30 sec. Cursor doesn't move, but Windows resets its idle timer. Nothing is sent while you're actually using the PC or while the session is locked.
 
 Turning it off (or exiting) clears everything, so your power settings are never touched.
@@ -52,6 +66,9 @@ Stored in `%APPDATA%\KeepAwake\settings.json`:
 {
   "LastActiveMode": "KeepUnlocked",
   "ActivateOnStartup": true,
+  "KeepScreenOn": true,
+  "BlankAfterMinutes": 5,
+  "DimMonitorsWhenBlank": true,
   "Hotkey": "Ctrl+Alt+K",
   "NotifyOnHotkey": true
 }

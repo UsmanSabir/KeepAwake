@@ -44,13 +44,16 @@ internal static class Native
     [DllImport("user32.dll", SetLastError = true)]
     private static extern uint SendInput(uint count, INPUT[] inputs, int size);
 
-    /// <summary>How long the user has been idle (no keyboard / mouse input).</summary>
-    public static TimeSpan IdleTime()
+    /// <summary>Tick count (ms since boot, wraps) of the last keyboard / mouse input, ours included.</summary>
+    public static uint LastInputTick()
     {
         var info = new LASTINPUTINFO { cbSize = (uint)Marshal.SizeOf<LASTINPUTINFO>() };
-        if (!GetLastInputInfo(ref info)) return TimeSpan.Zero;
-        return TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - info.dwTime));
+        return GetLastInputInfo(ref info) ? info.dwTime : (uint)Environment.TickCount;
     }
+
+    /// <summary>How long the user has been idle (no keyboard / mouse input).</summary>
+    public static TimeSpan IdleTime() =>
+        TimeSpan.FromMilliseconds(unchecked((uint)Environment.TickCount - LastInputTick()));
 
     /// <summary>
     /// Sends a relative mouse move of 0,0. The cursor does not move, but Windows counts it

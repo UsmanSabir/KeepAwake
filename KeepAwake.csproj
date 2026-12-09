@@ -13,7 +13,7 @@
     <!-- Exe icon (regenerate with: pwsh tools/make-icon.ps1) -->
     <ApplicationIcon>assets\app.ico</ApplicationIcon>
 
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>KeepAwake</Product>
     <AssemblyTitle>KeepAwake - keep Windows awake and unlocked</AssemblyTitle>
     <Description>Tray utility that keeps Windows awake and unlocked.</Description>
